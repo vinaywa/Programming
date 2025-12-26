@@ -1,0 +1,313 @@
+
+no of provinces 
+
+class Solution {
+    void dfs(int src,int [][] isConnected,int []visited)
+    {
+      // visited krdo
+      visited[src]=1;
+      // neigbour pe jao
+      for(int j=0;j<isConnected.length;j++)
+      {
+        int val=isConnected[src][j];
+        if(val==1 && visited[j]==0)
+        {
+            dfs(j,isConnected,visited);
+        }
+      }
+    }
+    void bfs(int src,int[][] isConnected,int []visited)
+    {
+        //
+        Queue<Integer>q=new LinkedList<>();
+        q.offer(src);
+        visited[src]=1;
+        while(!q.isEmpty())
+        {
+            int front=q.poll();
+            for(int j=0;j<isConnected.length;j++)
+            {
+                if(isConnected[front][j]==1 && visited[j]==0)
+                {
+                    visited[j]=1;
+                    q.offer(j);
+                }
+            }
+        }
+    }
+    public int findCircleNum(int[][] isConnected) {
+        // bfs
+    int n =isConnected.length;
+    int []visited=new int[n];
+    int provinces=0;
+    for(int i=0;i<n;i++)
+    {
+        if(visited[i]==0)
+        {
+            visited[i]=1;
+            dfs(i,isConnected,visited);
+            provinces++;
+        }
+    }
+return provinces;
+    }
+}
+// rotten oranges
+class Solution {
+class Pair{
+    int first;
+    int second;
+    int time;
+    Pair(int f,int s,int t)
+    {
+        this.first=f;
+        this.second=s;
+        this.time=t;
+    }
+}
+    public int orangesRotting(int[][] grid) {
+        // bfs 
+        // visited
+        int m=grid.length;
+        int n=grid[0].length;
+        int [][]visited=new int[m][n];
+        int count1=0,count2=0;
+           Queue<Pair>q=new LinkedList<>();
+       
+   for(int i=0;i<m;i++)
+   {
+    for(int j=0;j<n;j++)
+    {
+        if(grid[i][j]==1){
+        visited[i][j]=1;
+        count1++;
+        }
+        else if(grid[i][j]==2)
+        {
+            q.offer(new Pair(i,j,0));
+        }
+    }
+   }
+     
+        int ans=0;
+        while(!q.isEmpty())
+        {
+            int r=q.peek().first;
+            int c=q.peek().second;
+            int t=q.peek().time;
+            ans=t;
+            q.remove();
+            if(grid[r][c]==2)
+            visited[r][c]=2;
+            int []dr={0,1,0,-1};
+            int []dc={1,0,-1,0};
+            for(int i=0;i<4;i++)
+            {
+                int row=r+dr[i];
+                int col=c+dc[i];
+                    //  System.out.println(row+"-"+col);
+                if(row>=0 && row<m && col>=0 && col<n&& visited[r][c]==2&& visited[row][col]==1)
+                {
+               
+                    q.offer(new Pair(row,col,t+1));
+                    visited[row][col]=2;
+                    count2++;
+                }
+            }
+        }
+     
+           if(count1!=count2){
+            return -1;
+           }
+return ans;
+    }
+}
+
+// cheapest flight with k stops my attempt
+class Solution {
+    class Pair{
+        int first,second,money;
+        Pair(int f,int s,int m)
+        {
+            this.first=f;
+            this.second=s;
+            this.money=m;
+        }
+    }
+      class P{
+        int first,second;
+        P(int f,int s)
+        {
+            this.first=f;
+            this.second=s;
+           
+        }
+    }
+    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+       // bfs chalaenge dsa round pass krenge
+         Queue<Pair>q=new LinkedList<>();
+         q.offer(new Pair(src,0,0));
+        //adjlist int -> list<Pair>
+        ArrayList<List<P>>adj=new ArrayList<>();
+        for(int i=0;i<n;i++)
+        {
+            adj.add(new ArrayList<>());
+        }
+
+
+        for(int i=0;i<flights.length;i++)
+        {
+            int from=flights[i][0];
+            int to=flights[i][1];
+            int price=flights[i][2];
+           adj.get(from).add(new P(to,price));
+
+        }
+        // for(int i=0;i<adj.size();i++)
+        // {
+        //     System.out.print("u-> "+i);
+        //     for(P p:adj.get(i))
+        //     {
+        //         System.out.print(" v->"+p.first+"-"+p.second);
+        //     }
+        //     System.out.println();
+        // }
+        int ans=Integer.MAX_VALUE;
+         while(!q.isEmpty())
+         {
+            int u=q.peek().first;
+            int steps=q.peek().second;
+            int sum=q.peek().money;
+            if(steps<=k+1 && u==dst)
+            {
+                ans=(int)Math.min(ans,sum);
+            }
+            q.remove();
+             if(steps>k+1)
+            {
+                continue;
+            }
+            for(P p:adj.get(u))
+            {
+
+                int v=p.first;
+                if(v==src)
+                continue;
+                int price=p.second;
+                q.offer(new Pair(v,steps+1,sum+price));
+                
+            }
+         }
+         return ans==Integer.MAX_VALUE?-1:ans;
+    }
+}// result tle on the 30th case 
+
+// correct code for this question
+    class Pair{
+        int cost,city,stops;
+        Pair(int c,int ci,int stp)
+        {
+            this.cost=c;
+            this.city=ci;
+            this.stops=stp;
+        }
+    }
+    class p{
+        int first,second;
+        p(int f,int s)
+        {
+            this.first=f;
+            this.second=s;
+        }
+    }
+
+    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        // priority_queue of mincost,next_city,stops
+
+
+        //// adjList int ->list[pair]
+        HashMap<Integer,List<p>>adj=new HashMap<>();
+        for(int i=0;i<flights.length;i++)
+        {
+            int from=flights[i][0];
+            int to=flights[i][1];
+            int cost=flights[i][2];
+              adj.putIfAbsent(from, new ArrayList<>());
+    // Add the edge
+              adj.get(from).add(new p(to, cost));
+        }
+      PriorityQueue<Pair>pq=new PriorityQueue<>((a,b)->a.cost-b.cost);
+      // push krdo
+      pq.offer(new Pair(0,src,0));
+      ArrayList<Integer>arr =new ArrayList(Collections.nCopies(n,Integer.MAX_VALUE));
+      while(!pq.isEmpty())
+      {
+         int cost=pq.peek().cost;
+         int city=pq.peek().city;
+         int stops=pq.peek().stops;
+          pq.remove();
+          if(arr.get(city)!=Integer.MAX_VALUE && arr.get(city)<stops)
+          {
+            continue; // current city pe kafi kam stops se pehle pahuch chuka ho so skip it...
+          }
+      if(city==dst)
+      return cost;
+      if(stops>k)
+         continue;
+        arr.set(city,(int)Math.min(arr.get(city),stops));
+         if(adj.containsKey(city)){
+        for(p i:adj.get(city))
+        {
+           int next_city=i.first;
+           int price=i.second;
+             pq.offer(new Pair(cost+price,next_city,stops+1));
+        }
+         }
+      } 
+      return -1;
+    }
+
+
+Longest Cycle in a graph
+// mza aagya
+ void dfs(int src, int []edges,ArrayList<Integer>visited, ArrayList<Integer>dfsPath,int []dist,int currlen,AtomicInteger longestcycle)
+    {
+        visited.set(src,1);
+        dfsPath.set(src,1);
+        dist[src]=currlen;
+        int neigh=edges[src];
+        if(neigh!=-1)
+        {
+            if(visited.get(neigh)==0)
+            {
+                dfs(neigh,edges,visited,dfsPath,dist,currlen+1,longestcycle);
+            }
+            else if(dfsPath.get(neigh)==1)
+            {
+                 longestcycle.set(Math.max(longestcycle.get(),currlen-dist[neigh]+1));
+            }
+        }
+        dfsPath.set(src,0);// backtrack it
+    }
+   
+    public int longestCycle(int[] edges) {
+       // dfs
+       //visited
+       int n=edges.length;
+       ArrayList<Integer>visited=new ArrayList<>(Collections.nCopies(n,0)); 
+        ArrayList<Integer>dfsPath=new ArrayList<>(Collections.nCopies(n,0)); 
+        int []dist=new int[n];
+      AtomicInteger longestcycle = new AtomicInteger(-1);
+        for(int i=0;i<n;i++)
+        {
+            if(visited.get(i)==0)
+            {
+                dfs(i,edges,visited,dfsPath,dist,0,longestcycle);
+            }
+        }
+       
+      int ans = longestcycle.get();  
+
+        return ans;
+
+    }
